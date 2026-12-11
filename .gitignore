@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.local
+*.env
+
+# Volúmenes y datos locales
+/appdata/
+/config/
+/cache/
+/media/
+/downloads/
+*.db
+*.log
+*.tar
+*.tar.gz
+*.xml
+*.json
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
