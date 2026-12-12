@@ -1,4 +1,4 @@
-# Jellyfin *arr Stack (jellyfin_backup)
+# Jellyfin *arr Stack 
 
 Complete media automation stack: **Seerr, Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent**.
 
