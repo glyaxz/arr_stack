@@ -1,3 +1,5 @@
+name: jellyfin_backup
+
 services:
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
