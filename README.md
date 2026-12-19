@@ -7,8 +7,8 @@ Complete media automation stack: **Seerr, Sonarr, Radarr, Prowlarr, Bazarr, qBit
 ## Quick Start
 
 ```bash
-# 1. Configure environment variables
-cp .env.example .env
+# 1. Configure environment variables (.env is local and is not included in Git)
+test -f .env || cp .env.example .env
 # Edit .env with your paths, LAN IP, and ports
 
 # 2. Create directories and set permissions (first time only)
@@ -41,6 +41,7 @@ docker compose up -d
 ## Configuration with .env
 
 This project uses a `.env` file for sensitive, environment-specific configuration.
+Compose reads `.env` automatically; it does not load `.env.example`. If Compose reports variables as unset, create `.env` in this directory using the template below, then replace its example LAN and media paths with the actual values for this host.
 
 1. Copy the template:
    ```bash
