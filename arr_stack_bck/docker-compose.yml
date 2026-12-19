@@ -1,0 +1,103 @@
+name: jellyfin_backup
+
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${SEERR_CONFIG_PATH}:/app/config
+    ports:
+      - "${LAN_IP}:${SEERR_PORT}:5055/tcp"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5055/api/v1/settings/public"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID}"
+      PGID: "${PGID}"
+      UMASK: "${UMASK}"
+      TZ: ${TZ}
+    volumes:
+      - ${SONARR_CONFIG_PATH}:/config
+      - ${MEDIA_PATH}:/media
+      - ${DOWNLOADS_PATH}:/downloads
+    ports:
+      - "${LAN_IP}:${SONARR_PORT}:8989/tcp"
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID}"
+      PGID: "${PGID}"
+      UMASK: "${UMASK}"
+      TZ: ${TZ}
+    volumes:
+      - ${RADARR_CONFIG_PATH}:/config
+      - ${MEDIA_PATH}:/media
+      - ${DOWNLOADS_PATH}:/downloads
+    ports:
+      - "${LAN_IP}:${RADARR_PORT}:7878/tcp"
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID}"
+      PGID: "${PGID}"
+      UMASK: "${UMASK}"
+      TZ: ${TZ}
+    volumes:
+      - ${PROWLARR_CONFIG_PATH}:/config
+    ports:
+      - "${LAN_IP}:${PROWLARR_PORT}:9696/tcp"
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID}"
+      PGID: "${PGID}"
+      UMASK: "${UMASK}"
+      TZ: ${TZ}
+    volumes:
+      - ${BAZARR_CONFIG_PATH}:/config
+      - ${MEDIA_PATH}:/media
+    ports:
+      - "${LAN_IP}:${BAZARR_PORT}:6767/tcp"
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID}"
+      PGID: "${PGID}"
+      UMASK: "${UMASK}"
+      TZ: ${TZ}
+      WEBUI_PORT: "${WEBUI_PORT}"
+      TORRENTING_PORT: "${TORRENTING_PORT}"
+    volumes:
+      - ${QBITTORRENT_CONFIG_PATH}:/config
+      - ./qbittorrent/10-host-header-validation.sh:/custom-cont-init.d/10-host-header-validation.sh:ro
+      - ${DOWNLOADS_PATH}:/downloads
+    ports:
+      - "${LAN_IP}:${QBITTORRENT_WEB_PORT}:${WEBUI_PORT}/tcp"
+      - "${LAN_IP}:${QBITTORRENT_TORRENT_PORT}:${TORRENTING_PORT}/tcp"
+      - "${LAN_IP}:${QBITTORRENT_TORRENT_PORT}:${TORRENTING_PORT}/udp"
